@@ -50,7 +50,7 @@ const dial = (name, fallback) => stage?.dials.find((d) => d.name === name)?.valu
 
 /* ---- where the accounts sit: vault space, where the height of the screen goes from -1 to 1 */
 function layout(aspect) {
-  const rx = Math.min(aspect * 0.8, 1.35), ry = 0.78, at = (deg, r = 1) => [Math.cos(deg * Math.PI / 180) * rx * r, Math.sin(deg * Math.PI / 180) * ry * r];
+  const rx = Math.min(aspect * (aspect < 1 ? 0.7 : 0.8), 1.35), ry = aspect < 1 ? 0.72 : 0.76, at = (deg, r = 1) => [Math.cos(deg * Math.PI / 180) * rx * r, Math.sin(deg * Math.PI / 180) * ry * r];
   return [
     [0, 0.06], [-0.3, -0.32], [0.3, -0.32],                 // the vault, fee income, interest paid
     at(118), at(62),                                          // the two businesses
@@ -86,7 +86,7 @@ function startNight(n) {
   catch (e) { showSaid(e, 'LEDGER.cob'); return; }
   plan = schedule(run.journal);
   t = 0; lastMs = null;
-  view = { departed: 0, landed: 0, shown: run.accounts.map((a) => ({ balance: a.open, line: 0 })), phase: 0, totals: false };
+  view = { departed: 0, landed: 0, shown: run.accounts.map((a) => ({ balance: a.open, line: 0 })), phase: 0, printed: 1, totals: false };
   $('#listing').replaceChildren(); $('#totals').hidden = true; $('#totals').replaceChildren();
   buildLabels();
   printPhase(1);
@@ -188,16 +188,20 @@ function advance() {
   const travel = dial('TRAVEL', 1.4), lines = plan.lines;
   while (view.departed < lines.length && lines[view.departed].at <= t) {
     const j = lines[view.departed++];
-    if (j.phase !== view.phase) { view.phase = j.phase; if (j.phase > 1) printPhase(j.phase); }
+    view.phase = j.phase;
     touch(j.from, j.line, j.fromAfter);
   }
   while (view.landed < view.departed && lines[view.landed].at + travel <= t) {
     const j = lines[view.landed++];
     touch(j.to, j.line, j.toAfter);
     if (j.rejected) labelEls[j.from - 1].classList.remove('flash'), void labelEls[j.from - 1].offsetWidth, labelEls[j.from - 1].classList.add('flash');
+    if (j.phase !== view.printed) { view.printed = j.phase; printPhase(j.phase); }
     printLine(j);
   }
-  if (!view.totals && t >= plan.phaseAt[6]) { view.totals = true; view.phase = 6; printPhase(6); printTotals(); }
+  if (!view.totals && t >= plan.phaseAt[6]) {
+    view.totals = true; view.phase = 6; printPhase(6); printTotals();
+    stick = true; listing.scrollTop = listing.scrollHeight;
+  }
   const phase = view.totals ? 6 : Math.max(1, view.phase);
   document.querySelectorAll('#phases li').forEach((li) => {
     const p = Number(li.dataset.phase);
@@ -239,7 +243,8 @@ function placeLabels(spots, rect) {
   run.accounts.forEach((a, i) => {
     const el = labelEls[i], s = view.shown[i], r = radius(a, s.balance);
     const x = (spots[i][0] * rect.height + rect.width) / 2, y = (rect.height - (spots[i][1] - r - 0.015) * rect.height) / 2;
-    el.style.left = `${x.toFixed(1)}px`; el.style.top = `${y.toFixed(1)}px`;
+    const half = el.offsetWidth / 2 + 4;
+    el.style.left = `${Math.max(half, Math.min(rect.width - half, x)).toFixed(1)}px`; el.style.top = `${Math.min(rect.height - 34, y).toFixed(1)}px`;
     const text = money(s.balance);
     if (el.lastChild.textContent !== text) el.lastChild.textContent = text;
     el.classList.toggle('overdrawn', s.balance < 0 && a.kind !== 9);
