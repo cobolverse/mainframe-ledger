@@ -104,6 +104,17 @@ try {
   failed = true;
   console.error(e.message);
 } finally {
+  if (process.env.SHOTS_TO_LOG) {
+    const p = await browser.newPage();
+    for (const f of fs.readdirSync(shots).filter((f) => f.endsWith('.png'))) {
+      await p.goto(`data:text/html,<body style="margin:0">`);
+      await p.setContent(`<img src="data:image/png;base64,${fs.readFileSync(path.join(shots, f)).toString('base64')}">`);
+      const img = p.locator('img'); await img.waitFor();
+      const jpg = await img.screenshot({ type: 'jpeg', quality: 62 });
+      const b = jpg.toString('base64');
+      for (let i = 0; i < b.length; i += 4000) console.log(`SHOT ${f} ${b.slice(i, i + 4000)}`);
+    }
+  }
   await browser.close();
   server.close();
 }

@@ -11,4 +11,4 @@ python3 tools/proofs.py --nights 366 --out _proofs/gnucobol.json
 python3 tools/build.py --out _site --proofs _proofs/gnucobol.json
 npm install --no-save --no-audit --no-fund playwright@1 >/dev/null
 npx playwright install --with-deps chromium >/dev/null
-node tools/check.mjs _site _shots
+SHOTS_TO_LOG=1 node tools/check.mjs _site _shots
