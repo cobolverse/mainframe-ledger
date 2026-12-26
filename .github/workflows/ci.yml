@@ -1,0 +1,28 @@
+name: CI
+
+# GnuCOBOL 3.2 runs LEDGER.cob for every night of a year, cobgl runs it too, and the two
+# have to print the same lines. Then Chrome opens the page, on WebGL 2 in SwiftShader, and
+# runs a night through at desktop and phone size. The screenshots are in the artifact.
+# Nothing is deployed: GitHub Pages isn't turned on for this repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
+    with:
+      name: GnuCOBOL 3.2 agrees, and the page works in Chrome
+      runs-on: ubuntu-latest
+      gnucobol: true
+      node: "22"
+      run: tools/ci.sh
+      artifact-name: mainframe-ledger
+      artifact-path: |
+        _shots
+        _site
