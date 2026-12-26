@@ -55,5 +55,7 @@ python3 tools/build.py && python3 -m http.server -d _site 8000
 # then open http://localhost:8000/#night=7
 ```
 
-`tools/ci.sh` is what CI runs. `vendor/cobgl` is cobgl at the commit in
+`tools/ci.sh` is what CI runs. On main, CI also publishes the page to GitHub Pages, once
+Pages is turned on for the repository (Settings, Pages, Source: GitHub Actions); until then
+that step does nothing. `vendor/cobgl` is cobgl at the commit in
 [`vendor/cobgl/COMMIT`](vendor/cobgl/COMMIT).

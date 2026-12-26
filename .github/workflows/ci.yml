@@ -3,7 +3,7 @@ name: CI
 # GnuCOBOL 3.2 runs LEDGER.cob for every night of a year, cobgl runs it too, and the two
 # have to print the same lines. Then Chrome opens the page, on WebGL 2 in SwiftShader, and
 # runs a night through at desktop and phone size. The screenshots are in the artifact.
-# Nothing is deployed: GitHub Pages isn't turned on for this repository.
+# On main, the `pages` job then publishes the page, if GitHub Pages is turned on.
 on:
   push:
     branches: [main]
@@ -26,3 +26,40 @@ jobs:
       artifact-path: |
         _shots
         _site
+
+  # After a green check on main, the page that check built goes to GitHub Pages, but only
+  # once Pages is turned on for the repository (Settings, Pages, Source: GitHub Actions).
+  # Until then this job says so and does nothing.
+  pages:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Is Pages turned on?
+        id: on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is off for this repository, so nothing was published."
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.on.outputs.live == 'true'
+        with:
+          name: mainframe-ledger
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.on.outputs.live == 'true'
+        with:
+          path: _site
+      - id: deployment
+        if: steps.on.outputs.live == 'true'
+        uses: actions/deploy-pages@v4
