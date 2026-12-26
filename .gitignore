@@ -1,0 +1,5 @@
+_site/
+_proofs/
+_shots/
+node_modules/
+package-lock.json

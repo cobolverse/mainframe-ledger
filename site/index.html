@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mainframe Ledger · PIC 9 Savings &amp; Trust</title>
+<meta name="description" content="A made-up bank's nightly COBOL batch job, run in your browser by cobgl, with every posting drawn as particles flowing between accounts.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">9</span>
+    <div>
+      <h1>PIC 9 Savings &amp; Trust</h1>
+      <p class="sub">Nightly batch, <span data-night-label>night 1</span>. A made-up bank, real COBOL, every cent accounted for.</p>
+    </div>
+  </div>
+  <form class="controls" id="controls">
+    <label>Night <input id="night" type="number" min="1" max="30268" value="1" inputmode="numeric"></label>
+    <button type="submit" id="run">Run the batch</button>
+    <div class="speed" role="group" aria-label="Speed">
+      <button type="button" data-speed="0.5">½×</button>
+      <button type="button" data-speed="1" aria-pressed="true">1×</button>
+      <button type="button" data-speed="3">3×</button>
+      <button type="button" data-speed="10">10×</button>
+    </div>
+    <button type="button" id="pause" aria-pressed="false">Pause</button>
+    <button type="button" id="show-cobol" aria-expanded="false">The COBOL</button>
+  </form>
+</header>
+
+<ol class="phases" id="phases" aria-label="Phases of the night">
+  <li data-phase="1">Open the books</li>
+  <li data-phase="2">Payroll</li>
+  <li data-phase="3">Post the tape</li>
+  <li data-phase="4">Fees</li>
+  <li data-phase="5">Interest</li>
+  <li data-phase="6">Reconcile</li>
+</ol>
+
+<main class="floor">
+  <section class="vault" aria-label="The accounts, with money moving between them">
+    <canvas id="screen"></canvas>
+    <div id="labels" class="labels"></div>
+    <p id="no-gpu" class="no-gpu" hidden></p>
+    <ul class="legend" aria-label="What the colours mean">
+      <li style="--ink:#40ff73">Deposit</li>
+      <li style="--ink:#ff9e1a">Withdrawal</li>
+      <li style="--ink:#33ccff">Transfer</li>
+      <li style="--ink:#5973ff">Bill</li>
+      <li style="--ink:#bf66ff">Paycheck</li>
+      <li style="--ink:#ff408c">Fee</li>
+      <li style="--ink:#ffd94d">Interest</li>
+      <li style="--ink:#ff2a1f">Rejected</li>
+    </ul>
+  </section>
+
+  <section class="sysout" aria-label="The batch's printout">
+    <div class="sysout-head">
+      <span>SYSOUT · LEDGER</span>
+      <span id="clock">00:00:00</span>
+    </div>
+    <div id="listing" class="listing" aria-live="off"></div>
+    <div id="totals" class="totals" hidden></div>
+  </section>
+</main>
+
+<section id="cobol" class="cobol" hidden aria-label="The COBOL behind the page">
+  <div class="cobol-head">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <p id="said" class="said"></p>
+  </div>
+  <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="COBOL source"></textarea>
+  <p class="hint">Change the COBOL and the page compiles it again as you type. LEDGER.cob runs on cobgl's JavaScript back end; the other four are shaders on your GPU.</p>
+</section>
+
+<footer class="foot">
+  <p>The bank, its customers and their money are made up. The batch is <a href="https://github.com/cobolverse/mainframe-ledger/blob/main/cobol/LEDGER.cob">LEDGER.cob</a>,
+  compiled in this page by <a href="https://github.com/cobolverse/cobgl">cobgl</a> <span data-cobgl></span>, whose PIC 9V99 decimals are whole numbers of cents on any back end.
+  GnuCOBOL runs the same program, and the two have to print the same thing.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
