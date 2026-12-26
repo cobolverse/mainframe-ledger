@@ -32,13 +32,26 @@ async function night(name, viewport, n) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${base}/?speed=1#night=${n}`);
+  try { return await play(page, errors, name, n); } catch (e) {
+    // What the page was doing when it went wrong.
+    const state = await page.evaluate(() => ({ t: window.ledger?.t, ran: !!window.ledger?.run, shaderError: window.ledger?.shaderError ?? null })).catch(() => null);
+    await page.screenshot({ path: path.join(shots, `${name}-failed.png`) }).catch(() => {});
+    throw new Error(`${name}: ${e.message}\n  page: ${JSON.stringify(state)}\n  errors: ${JSON.stringify(errors)}`);
+  }
+}
+
+async function play(page, errors, name, n) {
+  // SwiftShader draws a frame in a fraction of a second at best, so the night runs faster here.
+  await page.goto(`${base}/?speed=4#night=${n}`);
   await page.waitForFunction(() => window.ledger?.run);
   const state = await page.evaluate(() => ({ shaderError: window.ledger.shaderError, gpu: !!window.ledger.stage, lines: window.ledger.run.journal.length }));
   assert.equal(state.shaderError, null, `${name}: a shader didn't compile: ${JSON.stringify(state.shaderError)}`);
   assert.ok(state.gpu, `${name}: no WebGL 2`);
   // Let the tape run at its own speed for a while, so there are particles on the way.
-  await page.waitForFunction(() => window.ledger.t > 9, null, { timeout: 60000 });
+  const started = Date.now();
+  await page.waitForFunction(() => window.ledger.t > 9, null, { timeout: 180000 });
+  const frames = await page.evaluate(() => window.ledger.frames);
+  console.log(`${name}: ${frames} frames in ${((Date.now() - started) / 1000).toFixed(1)} s on SwiftShader`);
   const lit = await page.evaluate(() => {
     const d = window.ledger.stage.read('TRAIL'); let sum = 0, on = 0;
     for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; sum += v; if (v > 0.05) on++; }

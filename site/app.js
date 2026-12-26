@@ -60,7 +60,7 @@ function layout(aspect) {
 
 /* ---- one night */
 let night = 1, run = null, plan = null, t = 0, speed = Number(params.get('speed')) || 1, paused = false, lastMs = null;
-let view = null;           // what the page shows of the night so far
+let view = null, frames = 0;           // what the page shows of the night so far
 
 function sources() { return { ledger: files['LEDGER.cob'], books: { LEDGREC: files['LEDGREC.cpy'] } }; }
 
@@ -247,7 +247,8 @@ function placeLabels(spots, rect) {
 }
 function tick(ms) {
   if (run) {
-    if (lastMs !== null && !paused) t += Math.min(0.1, (ms - lastMs) / 1000) * speed;
+    if (lastMs !== null && !paused) t += Math.min(0.25, (ms - lastMs) / 1000) * speed;
+    frames++;
     lastMs = ms;
     advance();
     const v = values();
@@ -315,4 +316,4 @@ startNight(fromHash || Number(params.get('night')) || dayOfYear);
 if (shaderError) showSaid(null);
 requestAnimationFrame(tick);
 // For the page's own checks: what ran, and how far the night has got.
-window.ledger = { get run() { return run; }, get t() { return t; }, get plan() { return plan; }, get shaderError() { return shaderError; }, stage };
+window.ledger = { get run() { return run; }, get t() { return t; }, get frames() { return frames; }, get plan() { return plan; }, get shaderError() { return shaderError; }, stage };
